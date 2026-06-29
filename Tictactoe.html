@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+
+```
+<script src="https://cdn.tailwindcss.com"></script>
+```
+
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center">
+
+```
+<h1 class="text-4xl font-bold mb-6">
+    Tic Tac Toe
+</h1>
+
+<div id="status" class="text-xl font-semibold mb-6">
+    Player X Turn
+</div>
+
+<div class="grid grid-cols-3 gap-2">
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+    <button class="cell w-24 h-24 bg-white border text-5xl font-bold"></button>
+</div>
+
+<div class="mt-6 flex gap-6">
+    <div class="font-semibold">
+        X Wins: <span id="xScore">0</span>
+    </div>
+
+    <div class="font-semibold">
+        O Wins: <span id="oScore">0</span>
+    </div>
+
+    <div class="font-semibold">
+        Draws: <span id="drawScore">0</span>
+    </div>
+</div>
+
+<button
+    id="restartBtn"
+    class="mt-6 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+    Restart Game
+</button>
+```
+
+<script>
+
+let currentPlayer = "X";
+let gameOver = false;
+
+let xWins = 0;
+let oWins = 0;
+let draws = 0;
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+cells.forEach(cell => {
+    cell.addEventListener("click", handleClick);
+});
+
+document
+    .getElementById("restartBtn")
+    .addEventListener("click", resetBoard);
+
+function handleClick(e) {
+
+    const cell = e.target;
+
+    if(gameOver || cell.textContent !== "") {
+        return;
+    }
+
+    cell.textContent = currentPlayer;
+
+    if(checkWinner()) {
+
+        statusText.textContent =
+            `Player ${currentPlayer} Wins!`;
+
+        gameOver = true;
+
+        if(currentPlayer === "X") {
+            xWins++;
+            document.getElementById("xScore").textContent = xWins;
+        } else {
+            oWins++;
+            document.getElementById("oScore").textContent = oWins;
+        }
+
+        return;
+    }
+
+    if(isDraw()) {
+
+        statusText.textContent = "Match Draw!";
+
+        draws++;
+        document.getElementById("drawScore").textContent = draws;
+
+        gameOver = true;
+        return;
+    }
+
+    currentPlayer =
+        currentPlayer === "X" ? "O" : "X";
+
+    statusText.textContent =
+        `Player ${currentPlayer} Turn`;
+}
+
+function checkWinner() {
+
+    const values =
+        [...cells].map(cell => cell.textContent);
+
+    const wins = [
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+
+        [0,4,8],
+        [2,4,6]
+    ];
+
+    return wins.some(pattern => {
+
+        const [a,b,c] = pattern;
+
+        return (
+            values[a] &&
+            values[a] === values[b] &&
+            values[b] === values[c]
+        );
+    });
+}
+
+function isDraw() {
+
+    return [...cells].every(
+        cell => cell.textContent !== ""
+    );
+}
+
+function resetBoard() {
+
+    cells.forEach(cell => {
+        cell.textContent = "";
+    });
+
+    currentPlayer = "X";
+    gameOver = false;
+
+    statusText.textContent =
+        "Player X Turn";
+}
+
+</script>
+
+</body>
+</html>
